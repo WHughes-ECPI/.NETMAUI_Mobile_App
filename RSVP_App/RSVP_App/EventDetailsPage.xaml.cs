@@ -1,17 +1,20 @@
 using Microsoft.Extensions.Logging;
 using RSVP_App.Models;
+using RSVP_App.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
 
+
 namespace RSVP_App;
 
 [QueryProperty(nameof(EventId), "EventId")]
 public partial class EventDetailsPage : ContentPage
 {
-	private int _eventId;
+	private EventItem? _event;
+    private int _eventId;
 	public string WhenText { get; set; } = "When: Loading...";
 
     public string TitleText { get; set; } = "Loading....";
@@ -40,12 +43,14 @@ public partial class EventDetailsPage : ContentPage
 
 	private async Task LoadFromDbAsync(int eventId)
 	{
-		try
+		
+        try
 		{
 			await App.Db.InitAsync();
 
 			EventItem? ev = await App.Db.GetEventByIdAsync(eventId);
-			if(ev == null)
+            _event = await App.Db.GetEventByIdAsync(eventId);
+            if (ev == null)
 			{
 				TitleText="Event not found";
 				Description="No event found with the specified ID.";
@@ -85,6 +90,7 @@ public partial class EventDetailsPage : ContentPage
 		OnPropertyChanged(nameof(Location));
 		OnPropertyChanged(nameof(HostName));
 		OnPropertyChanged(nameof(Description));
+		OnPropertyChanged(nameof(CanDeleteEvent));
     }
 	private async void OnBackClicked(object sender, EventArgs e)
 	{
@@ -97,7 +103,39 @@ public partial class EventDetailsPage : ContentPage
 		await Shell.Current.GoToAsync($"rsvp?EventId={_eventId}");
     }
 
-	private class EventDetailsModel
+    public bool CanDeleteEvent => AppSession.isLoggedIn && !AppSession.isGuest && AppSession.UserId > 0 && _event != null && _event.HostUserId == AppSession.UserId;
+	private async void OnDeleteEventClicked(object sender, EventArgs e)
+	{
+
+        if (_event == null)
+            return;
+
+        if (!AppSession.isLoggedIn || AppSession.isGuest || AppSession.UserId <= 0 || _event == null || _event.HostUserId != AppSession.UserId)
+		{
+			await DisplayAlert("Unauthorized", "You do not have permission to delete this event.", "OK");
+			return;
+        }
+
+		//Catch in case delete button is displayed to non-host user
+		bool isHost = _event.HostUserId == AppSession.UserId;
+		if (!isHost)
+		{
+			await DisplayAlert("Unauthorized", "Only the host can delete this event.", "OK");
+			return;
+        }
+
+		bool confirm = await DisplayAlert("Confirm Delete", "Are you sure you want to delete this event?", "Yes", "No");
+
+		if (!confirm)
+			return;
+
+		await App.Db.DeleteEventAsync(_event.EventId);
+		await DisplayAlert("Event Deleted", "The event has been deleted successfully.", "OK");
+
+        //Return to event list after deletion
+		await Shell.Current.GoToAsync("..");
+    }
+    private class EventDetailsModel
 	{
 		public int EventId { get; set; }
 		public string Title { get; set; } = string.Empty;

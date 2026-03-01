@@ -15,54 +15,11 @@ public partial class DatabaseService
         var databasePath = Path.Combine(FileSystem.AppDataDirectory, "rsvp_app.db3");
         _db = new SQLiteAsyncConnection(databasePath);
 
-        await _db.CreateTableAsync<UserAccount>();
         await _db.CreateTableAsync<EventItem>();
         await _db.CreateTableAsync<RsvpItem>();
 
-        await SeedIfEmptyAsync();
     }
 
-    private async Task SeedIfEmptyAsync()
-    {
-        if (_db == null) return;
-
-        var userCount = await _db.Table<UserAccount>().CountAsync();
-        if (userCount > 0) return;
-
-        //Seed with a default user account for testing purposes.
-        var host = new UserAccount
-        {
-            Name = "Will Hughes",
-            Email = "wilhug8130@students.ecpi.edu",
-            Password = "Password1",
-            Phone = "571-295-1980"
-        };
-
-        await _db.InsertAsync(host);
-        //host.UserId will not be the assigned primary key
-
-        //Seed with a default event for testing purposes.
-        var now = DateTime.UtcNow;
-        await _db.InsertAsync(new EventItem
-        {
-            Title = "Birthday Party",
-            Description = "Join us for a fun birthday celebration! Food, drinks, and games provided. RSVP by June 20th.",
-            Location = "123 Main St, Anytown, USA",
-            HostUserId = host.UserId,
-            StartUtc = now.AddDays(7).ToString("o"),
-            EndUtc = now.AddDays(7).AddHours(4).ToString("o")
-        });
-
-        await _db.InsertAsync(new EventItem
-        {
-            Title = "Networking Mixer",
-            Description = "Connect with professionals in your industry at our networking mixer. Light refreshments provided. RSVP by June 25th.",
-            Location = "456 Elm St, Anytown, USA",
-            HostUserId = host.UserId,
-            StartUtc = now.AddDays(14).ToString("o"),
-            EndUtc = now.AddDays(14).AddHours(2).ToString("o")
-        });
-    }
 
     public async Task<List<EventItem>> GetAllEventsAsync()
     {
@@ -182,6 +139,30 @@ public partial class DatabaseService
             .Where(e => e.HostUserId == userId)
             .OrderBy(e => e.StartUtc)
             .ToListAsync();
+    }
+
+    public async Task<bool> IsHostAsync(int userId, int eventId)
+    {
+        await InitAsync();
+        var ev = await _db!.Table<EventItem>()
+            .Where(e => e.EventId == eventId && e.HostUserId == userId)
+            .FirstOrDefaultAsync();
+
+        return ev != null && ev.HostUserId == userId;
+    }
+
+    public async Task<int> DeleteEventAsync(int eventId)
+    {
+        await InitAsync();
+
+        var rsvps = await _db!.Table<RsvpItem>().Where(r => r.EventId == eventId).ToListAsync();
+
+        foreach (var rsvp in rsvps)
+        {
+            await _db.DeleteAsync(rsvp);
+        }
+
+        return await _db!.DeleteAsync<EventItem>(eventId);
     }
 
 }

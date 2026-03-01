@@ -37,6 +37,7 @@ public partial class EventListPage : ContentPage
 
         OnPropertyChanged(nameof(FilterOptions));
         OnPropertyChanged(nameof(SelectedFilterIndex));
+        
 
         await LoadEventsAsync();
     }
@@ -124,4 +125,5 @@ public partial class EventListPage : ContentPage
 
         await Shell.Current.GoToAsync("addevent");
     }
+
 }

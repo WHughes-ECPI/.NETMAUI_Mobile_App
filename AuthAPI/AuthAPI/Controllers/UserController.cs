@@ -2,6 +2,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using AuthAPI.Services;
+using AuthAPI.Models;
 
 namespace AuthAPI.Controllers;
 
@@ -42,6 +43,22 @@ public class UserController : ControllerBase
 
         return Ok(new
         {user.UserId, user.Email, user.Name, user.Phone});
+    }
+
+    [HttpPost("register")]
+    public async Task<IActionResult> Register([FromBody] User req)
+    {
+        var result = await _users.CreateUserAsync(req);
+        if(!result.ok)
+            return BadRequest(new { message = result.message });
+
+        return Ok(new
+        {
+            result.user!.UserId, 
+            result.user.Email, 
+            result.user.Name, 
+            result.user.Phone
+        });
     }
 
 }

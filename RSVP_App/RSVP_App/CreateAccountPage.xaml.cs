@@ -1,19 +1,16 @@
-using SQLite;
 using RSVP_App.Models;
+using RSVP_App.Services.API;
 
 namespace RSVP_App;
 
 public partial class CreateAccountPage : ContentPage
 {
-	public CreateAccountPage()
+	private readonly AuthApiClient _authApi;
+    public CreateAccountPage(AuthApiClient authApi)
 	{
 		InitializeComponent();
+		_authApi = authApi;
 	}
-
-	private async void OnBackToLoginClicked(object sender, EventArgs e)
-	{
-		await Shell.Current.GoToAsync("..");
-    }	
 
 	private async void OnCreateAccountClicked(object sender, EventArgs e)
 	{
@@ -31,39 +28,23 @@ public partial class CreateAccountPage : ContentPage
 		{
 			await DisplayAlert("Error", "Please fill in all fields.", "OK");
 			return;
-        }
+		}
 
-		await App.Db.InitAsync();
+		var result = await _authApi.RegisterAsync(name, email, phoneNumber, password);
 
-		var existing = await App.Db.GetUserByEmailAsync(email);
-		if (existing != null)
+		if(!result.ok)
 		{
-			await DisplayAlert("Error", "An account with this email already exists.", "OK");
+			await DisplayAlert("Registration Failed", result.message, "OK");
 			return;
         }
 
-		var user = new UserAccount
-		{
-			Name = name,
-			Email = email,
-			Phone = phoneNumber,
-			Password = password,
-			CreatedUtc = DateTime.UtcNow.ToString("o")
-		};
-
-		try
-		{
-			await App.Db.AddUserAsync(user);
-			var check = await App.Db.GetUserByEmailAsync(email);
-			await DisplayAlert("Debug", $"User created with ID: {check?.UserId}", "OK");
-        }
-        catch (SQLiteException ex)
-		{
-			await DisplayAlert("Error", $"Failed to create account: {ex.Message}", "OK");
-			return;
-        }
-
-		await DisplayAlert("Success", "Account created successfully! Please log in.", "OK");
+		await DisplayAlert("Success", "Your account has been created. Please log in.", "OK");
 		await Shell.Current.GoToAsync("..");
+
+    }
+
+    private async void OnBackToLoginClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("..");
     }
 }

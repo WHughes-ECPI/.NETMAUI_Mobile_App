@@ -52,11 +52,19 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <Button Grid.Row="2"
-        Text="RSVP"
-        Padding="14,8"
-        CornerRadius="10"
-        Clicked="OnRsvpClicked" />
+        <VerticalStackLayout Grid.Row="2" Spacing="10">
 
+            <Button 
+            Text="RSVP"
+            Padding="14,8"
+            CornerRadius="10"
+            Clicked="OnRsvpClicked" />
+
+            <Button 
+            Text="Delete Event"
+            IsVisible="{Binding CanDeleteEvent}"
+            Style="{StaticResource SecondaryButton}"
+            Clicked="OnDeleteEventClicked" />
+        </VerticalStackLayout>
     </Grid>
 </ContentPage>

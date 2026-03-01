@@ -75,8 +75,7 @@ public partial class AddEventPage : ContentPage
 
 		var ev = new EventItem
 		{
-			HostUserId = AppSession.UserId,
-			HostName = AppSession.Name ?? "Unknown Host",
+			HostName = AppSession.Name,
             Title = TitleText.Trim(),
 			Description = DescriptionText.Trim(),
 			Location = LocationText.Trim(),

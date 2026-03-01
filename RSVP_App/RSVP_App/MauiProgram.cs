@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using RSVP_App.Services.API;
+using Microsoft.Extensions.Logging;
 
 namespace RSVP_App
 {
@@ -18,6 +19,14 @@ namespace RSVP_App
 #if DEBUG
     		builder.Logging.AddDebug();
 #endif
+            builder.Services.AddSingleton(sp =>
+            {
+                var http = new HttpClient
+                {
+                    BaseAddress = new Uri(ApiConfig.BaseUrl)
+                };
+                return new AuthApiClient(http);
+            });
 
             return builder.Build();
         }

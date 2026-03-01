@@ -3,17 +3,26 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="RSVP_App.ProfilePage"
              Title="ProfilePage">
-    <VerticalStackLayout>
-        <Label 
-            Text="Profile"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-        <Label Text="{Binding Name}" />
-        <Label Text="{Binding Email}" />
-        <Label Text="{Binding Phone}" />
+    <VerticalStackLayout HorizontalOptions="Center">
+        <Border StrokeShape="RoundRectangle 12"
+                Padding="20"
+                BackgroundColor="{StaticResource Surface}"
+                WidthRequest="360">
+            <VerticalStackLayout Spacing="12">
+                <Label 
+                    Text="Profile"
+                    VerticalOptions="Center" 
+                    HorizontalOptions="Center" />
 
-        <Button Text="Log Out"
-                Clicked="OnLogOutClicked" />
+                <Label Text="{Binding Name}" />
+                <Label Text="{Binding Email}" />
+                <Label Text="{Binding Phone}" />
 
+                <Button Text="Log Out"
+                        Clicked="OnLogOutClicked" />
+
+            </VerticalStackLayout>
+
+        </Border>
     </VerticalStackLayout>
 </ContentPage>

@@ -1,12 +1,17 @@
-using RSVP_App.Services;	
+using RSVP_App.Services.API;
+using RSVP_App.Services;
+
 namespace RSVP_App;
 
 public partial class LoginPage : ContentPage
 {
-	public LoginPage()
+	private readonly AuthApiClient _authApi;
+
+    public LoginPage(AuthApiClient authApi)
 	{
 		InitializeComponent();
-	}
+		_authApi = authApi;
+    }
 
 	private async void OnCreateAccountClicked(object sender, EventArgs e)
 	{
@@ -29,7 +34,7 @@ public partial class LoginPage : ContentPage
 		}
 
 		//Validate against DB
-		var user = await AuthenticateUser(username, password);
+		var user = await _authApi.LoginAsync(username, password);
 
 		if (user == null)
 		{
@@ -43,24 +48,14 @@ public partial class LoginPage : ContentPage
 		}
 
 		//Success sets session and navigates to landing page
-        AppSession.isLoggedIn = true;
-        AppSession.isGuest = false;
         AppSession.UserId = user.UserId;
         AppSession.Name = user.Name;
         AppSession.Email = user.Email;
         AppSession.Phone = user.Phone;
+        AppSession.isLoggedIn = true;
+        AppSession.isGuest = false;
 
         await Shell.Current.GoToAsync("//events");
-    }
-
-	private async Task<Models.UserAccount?> AuthenticateUser(string email, string password)
-	{
-		await App.Db.InitAsync();
-
-		var user = await App.Db.GetUserByEmailAsync(email.Trim().ToLower());
-		if (user == null) return null;
-
-		return user.Password == password ? user : null;
     }
 
     private async void OnGuestLoginClicked(object sender, EventArgs e)
