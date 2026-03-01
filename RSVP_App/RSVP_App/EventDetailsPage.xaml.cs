@@ -47,7 +47,14 @@ public partial class EventDetailsPage : ContentPage
 		BindingContext = this;
 	}
 
-	private async Task LoadFromDbAsync(int eventId)
+	protected override async void OnAppearing()
+	{
+		base.OnAppearing();
+		await LoadFromDbAsync(_eventId);
+		
+    }
+
+    private async Task LoadFromDbAsync(int eventId)
 	{	
         try
 		{
@@ -64,11 +71,11 @@ public partial class EventDetailsPage : ContentPage
             }
 
 			TitleText = ev.Title;
-			Location = $"Location: {ev.Location}";
+			Location = $"{ev.Location}";
 			Description = ev.Description;
 
             //Guest Limit Display Logic: Show "Max Guests: 20" if MaxGuests is 0 or negative, otherwise show the actual MaxGuests value
-            MaxGuestsDisplay = $"Max Guests: {(ev.MaxGuests > 0 ? ev.MaxGuests.ToString() : "20")}";
+            MaxGuestsDisplay = $"{(ev.MaxGuests > 0 ? ev.MaxGuests.ToString() : "20")}";
 
 			//Guests Accepted
 			GuestCountDisplay = ev.MaxGuests > 0 ? $"{ev.AcceptCount} / {ev.MaxGuests}" : ev.AcceptCount.ToString();
@@ -76,7 +83,7 @@ public partial class EventDetailsPage : ContentPage
             //Formatting Time
             DateTime? start = ev.StartUtc.ToLocalTime();
 			DateTime? end = ev.EndUtc.ToLocalTime();
-			WhenText = (start.HasValue && end.HasValue) ? $"When: {start.Value:ddd, MMM d yyyy h:mm tt} - {end.Value:h:mm tt}" : "When: Time Unavailable";
+			WhenText = (start.HasValue && end.HasValue) ? $"{start.Value:ddd, MMM d yyyy h:mm tt} - {end.Value:h:mm tt}" : "Time Unavailable";
 
 			//Disable RSVP button if Max Guest limit is reached
 			CanRsvp = ev.MaxGuests == 0 || ev.AcceptCount < ev.MaxGuests;
@@ -88,7 +95,7 @@ public partial class EventDetailsPage : ContentPage
 				Attendees.Add(r);
 
             OnPropertyChanged(nameof(WhenText));
-			HostName = $"Hosted by: {ev.HostName}";
+			HostName = $"{ev.HostName}";
             RefreshAll();
         }
 		catch (Exception ex)

@@ -71,7 +71,7 @@
                         <Label Text="RSVP" FontSize="18" FontAttributes="Bold" />
 
                         <Label Text="Response" />
-                        <Picker ItemsSource="{Binding StatusOptions}" SelectedIndex="{Binding SelectedStatusIndex}" />
+                        <Picker ItemsSource="{Binding StatusOptions}" SelectedIndex="{Binding SelectedStatusIndex, Mode=TwoWay}" />
 
                         <Label Text="Party Size" />
                         <Entry Placeholder="1"

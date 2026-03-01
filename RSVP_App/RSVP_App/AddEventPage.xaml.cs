@@ -15,8 +15,18 @@ public partial class AddEventPage : ContentPage
 
 	public string MaxGuestsText { get; set; } = "20"; // default max guests
 
-	public DateTime StartDate { get; set; }
-	public TimeSpan StartTime { get; set; }
+	private DateTime _startDate = DateTime.Now;
+	public DateTime StartDate
+	{
+		get => _startDate;
+		set
+		{
+			_startDate = value;
+			OnPropertyChanged(nameof(StartDate));
+		}
+    }
+	
+    public TimeSpan StartTime { get; set; }
 
 	public DateTime EndDate { get; set; }
 	public TimeSpan EndTime { get; set; }

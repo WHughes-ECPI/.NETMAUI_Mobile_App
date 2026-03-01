@@ -37,9 +37,30 @@ public partial class RSVP : ContentPage
 
     //RSVP Fields
     public List<string> StatusOptions { get; } = new() { "Accept", "Decline", "Maybe" };
-    public int SelectedStatusIndex { get; set; } = 0;
+    private int _selectedStatusIndex { get; set; } = 2; //Default to "Maybe" to encourage responses and avoid accidental accepts/declines
+    public int SelectedStatusIndex
+    {
+        get => _selectedStatusIndex;
+        set 
+        {
+            if (_selectedStatusIndex == value) return;
+            _selectedStatusIndex = value;
+            OnPropertyChanged(nameof(SelectedStatusIndex));
+        }
+    }
 
-    public string PartySizeText { get; set; } = "1";
+    public string _partySizeText { get; set; } = "1";
+    public string PartySizeText
+    {
+        get => _partySizeText;
+        set
+        {
+            if (_partySizeText == value) return;
+            _partySizeText = value;
+            OnPropertyChanged(nameof(PartySizeText));
+        }
+    }
+
     public string NotesText { get; set; } = "";
 
     public string EventId
@@ -130,7 +151,7 @@ public partial class RSVP : ContentPage
         }
 
         //Party Size
-        if (!int.TryParse(PartySizeText, out var partySize) || partySize < 1 || partySize > 20)
+        if (!int.TryParse((PartySizeText ?? "").Trim(), out var partySize) || partySize < 1 || partySize > 20)
         {
             await DisplayAlert("Error", "Please enter a valid party size between 1 and 20.", "OK");
             return;
@@ -149,7 +170,7 @@ public partial class RSVP : ContentPage
         await App.Db.InitAsync();
 
         //Logged-in: pre-populate and save under userId
-        if(AppSession.isLoggedIn && !AppSession.isGuest && AppSession.UserId > 0)
+        if (AppSession.isLoggedIn && !AppSession.isGuest && AppSession.UserId > 0)
         {
             var rsvp = new RsvpItem
             {
@@ -158,7 +179,7 @@ public partial class RSVP : ContentPage
                 Status = status,
                 PartySize = partySize,
                 Notes = NotesText,
-                AttendeeName = AppSession.Name,
+                AttendeeName = string.IsNullOrEmpty(AppSession.Name) ? AppSession.Email : AppSession.Name,
                 CreatedUtc = DateTime.UtcNow.ToString("o")
             };
 
@@ -170,8 +191,8 @@ public partial class RSVP : ContentPage
         }
 
         //Guest: require guests to fill out fields and save with null userId and guest info
-        if(string.IsNullOrWhiteSpace(GuestName) || 
-            string.IsNullOrWhiteSpace(GuestEmail) || 
+        if (string.IsNullOrWhiteSpace(GuestName) ||
+            string.IsNullOrWhiteSpace(GuestEmail) ||
             string.IsNullOrWhiteSpace(GuestPhone))
         {
             await DisplayAlert("Error", "Please fill out all guest information fields.", "OK");
@@ -187,14 +208,27 @@ public partial class RSVP : ContentPage
             GuestPhone = GuestPhone.Trim(),
             Status = status,
             PartySize = partySize,
-            AttendeeName = GuestName.Trim(), // Use guest name for attendee display
+            AttendeeName = GuestName?.Trim() ?? "", // Use guest name for attendee display
             Notes = string.IsNullOrWhiteSpace(NotesText) ? null : NotesText.Trim(),
             CreatedUtc = DateTime.UtcNow.ToString("o")
         };
+        try
+        {
+            await App.Db.UpdateRsvpAsync(guestRsvp);
 
-        await App.Db.UpdateRsvpAsync(guestRsvp);
-        await DisplayAlert("Success", "Your RSVP has been saved!", "OK");
-        await Shell.Current.GoToAsync("//events");
+            await DisplayAlert("Success", "Your RSVP has been saved!", "OK");
+            await Shell.Current.GoToAsync("//events");
+        }
+        catch (InvalidOperationException ex) // Catch capacity exceptions from database service
+        {
+            await DisplayAlert("Error", "Unable to save RSVP. This may be due to the event reaching its maximum guest limit.", "OK");
+            return;
+        }
+        catch (Exception ex)
+        {
+                       await DisplayAlert("Error", $"An unexpected error occurred while saving your RSVP: {ex.Message}", "OK");
+            return;
+        }
     }
 
     private class EventDetailsModel

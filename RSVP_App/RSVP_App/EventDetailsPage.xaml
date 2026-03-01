@@ -59,7 +59,7 @@
                             <CollectionView.ItemTemplate>
                                 <DataTemplate>
                                     <HorizontalStackLayout Padding="10" Spacing="10">
-                                        <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                        <Label Text="{Binding AttendeeName}" FontAttributes="Bold" />
                                         <Label Text="{Binding PartySize, StringFormat='(Party: {0})'}"
                                                TextColor="Gray" />
                                     </HorizontalStackLayout>

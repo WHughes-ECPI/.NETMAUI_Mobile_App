@@ -69,16 +69,16 @@
                         <Label Text="Schedule" FontSize="18" FontAttributes="Bold" />
 
                         <Label Text="Start Date and Time" />
-                        <DatePicker x:Name="StartDatePicker" Date="{Binding StartDate}" />
-                        <TimePicker x:Name="StartTimePicker" Time="{Binding StartTime}" />
+                        <DatePicker x:Name="StartDatePicker" Date="{Binding StartDate, Mode=TwoWay}" />
+                        <TimePicker x:Name="StartTimePicker" Time="{Binding StartTime, Mode=TwoWay}" />
 
                         <Label Text="End Date and Time" />
-                        <DatePicker x:Name="EndDatePicker" Date="{Binding EndDate}" />
-                        <TimePicker x:Name="EndTimePicker" Time="{Binding EndTime}" />
+                        <DatePicker x:Name="EndDatePicker" Date="{Binding EndDate, Mode=TwoWay}" />
+                        <TimePicker x:Name="EndTimePicker" Time="{Binding EndTime, Mode=TwoWay}" />
 
                         <Label Text="RSVP Deadline Date and Time" />
-                        <DatePicker x:Name="RsvpDeadlineDate" Date="{Binding RsvpDeadlineDate}" />
-                        <TimePicker x:Name="RsvpDeadlineTime" Time="{Binding RsvpDeadlineTime}" />
+                        <DatePicker x:Name="RsvpDeadlineDate" Date="{Binding RsvpDeadlineDate, Mode=TwoWay}" />
+                        <TimePicker x:Name="RsvpDeadlineTime" Time="{Binding RsvpDeadlineTime, Mode=TwoWay}" />
                     </VerticalStackLayout>
                 </Frame>
             </VerticalStackLayout>
