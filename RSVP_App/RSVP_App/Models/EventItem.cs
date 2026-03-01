@@ -22,4 +22,8 @@ public class EventItem
     public DateTime EndUtc { get; set; }
 
     public string CreatedUtc { get; set; } = DateTime.UtcNow.ToString("o");
+    public DateTime RsvpDeadlineDate { get; set; }
+    public DateTime RsvpDeadlineTime { get; set; }
+    public int MaxGuests { get; set; }
+    public int AcceptCount { get; set; }
 }

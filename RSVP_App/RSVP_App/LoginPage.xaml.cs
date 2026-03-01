@@ -7,10 +7,10 @@ public partial class LoginPage : ContentPage
 {
 	private readonly AuthApiClient _authApi;
 
-    public LoginPage(AuthApiClient authApi)
+    public LoginPage()
 	{
 		InitializeComponent();
-		_authApi = authApi;
+		_authApi = App.AuthApi;
     }
 
 	private async void OnCreateAccountClicked(object sender, EventArgs e)

@@ -26,6 +26,11 @@ public partial class ProfilePage : ContentPage
 		OnPropertyChanged(nameof(Phone));
     }
 
+	private async void OnBackClicked(object sender, EventArgs e)
+	{
+		await Shell.Current.GoToAsync("..");
+	}
+
 	private async void OnLogOutClicked(object sender, EventArgs e)
 	{
 		AppSession.Logout();

@@ -18,6 +18,10 @@
                 <Label Text="{Binding Email}" />
                 <Label Text="{Binding Phone}" />
 
+
+                <Button Text="Back"
+                        Clicked="OnBackClicked" />
+                
                 <Button Text="Log Out"
                         Clicked="OnLogOutClicked" />
 

@@ -6,9 +6,15 @@ namespace RSVP_App;
 public partial class CreateAccountPage : ContentPage
 {
 	private readonly AuthApiClient _authApi;
-    public CreateAccountPage(AuthApiClient authApi)
+    public CreateAccountPage()
 	{
 		InitializeComponent();
+		_authApi = App.AuthApi; //using the global instance
+	}
+
+	//In case of need for manual injection
+	public CreateAccountPage(AuthApiClient authApi) : this()
+	{
 		_authApi = authApi;
 	}
 
