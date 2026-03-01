@@ -20,47 +20,39 @@ public partial class LoginPage : ContentPage
 
 	private async void OnLoginClicked(object sender, EventArgs e)
 	{
-		string username = usernameEntry.Text?.Trim() ?? ""; 
+		string email = usernameEntry.Text?.Trim() ?? ""; 
 		string password = passwordEntry.Text ?? "";
 
-		if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+		if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
 		{
 			await DisplayAlert("Error", "Please enter both email and password.", "OK");
 			return;
 		}
-		if (username.Equals("hughes", StringComparison.OrdinalIgnoreCase))
+		if (email.Equals("hughes", StringComparison.OrdinalIgnoreCase))
 		{
-			username = "wilhug8130@students.ecpi.edu";
+			email = "wilhug8130@students.ecpi.edu";
 		}
 
 		//Validate against DB
-		var user = await _authApi.LoginAsync(username, password);
+		var result = await _authApi.LoginAsync(email, password);
 
-		if (user == null)
+		if (!result.ok)
 		{
 			await DisplayAlert(
 				"Login Failed",
 				"That account was not found or the password is incorrect.",
 				"OK");
-
 			//Stop here
 			return;
 		}
 
-		//Success sets session and navigates to landing page
-        AppSession.UserId = user.UserId;
-        AppSession.Name = user.Name;
-        AppSession.Email = user.Email;
-        AppSession.Phone = user.Phone;
-        AppSession.isLoggedIn = true;
-        AppSession.isGuest = false;
-
+		await DisplayAlert("Login Successful", $"Welcome, {AppSession.Name}", "OK");
         await Shell.Current.GoToAsync("//events");
     }
 
     private async void OnGuestLoginClicked(object sender, EventArgs e)
 	{
-		AppSession.LoginAsGuest();
+		AppSession.SetGuest();
 		await Shell.Current.GoToAsync("//events");
     }
 

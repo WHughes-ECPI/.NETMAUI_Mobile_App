@@ -6,24 +6,14 @@ namespace RSVP_App;
 
 public partial class AddEventPage : ContentPage
 {
-	//Bound fields
-	public string TitleText { get; set; } = string.Empty;
-	public string DescriptionText { get; set; } = string.Empty;
-	public string LocationText { get; set; } = string.Empty;
-
-	public DateTime StartDate { get; set; } = DateTime.Today;
-	public TimeSpan StartTime { get; set; } = new TimeSpan(19, 0, 0);
-
-	public DateTime EndDate { get; set; } = DateTime.Today;
-	public TimeSpan EndTime { get; set; } = new TimeSpan(19, 0, 0);
-
-	public string StatusMessage { get; set; } = string.Empty;
-	public bool HasStatusMessage => !string.IsNullOrEmpty(StatusMessage);
-
 	public AddEventPage()
 	{
 		InitializeComponent();
-		BindingContext = this;
+		if (AppSession.isLoggedIn && !AppSession.isGuest)
+		{
+			HostName.Text = AppSession.Name;
+		}
+			BindingContext = this;
 	}
 
 	private async void OnCancelClicked(object sender, EventArgs e)
@@ -33,72 +23,56 @@ public partial class AddEventPage : ContentPage
 
 	private async void OnSaveClicked(object sender, EventArgs e)
 	{
-		StatusMessage = "";
-		OnPropertyChanged(nameof(StatusMessage));
-		OnPropertyChanged(nameof(HasStatusMessage));
-
 		//must be logged in to host an event
 		if (!AppSession.isLoggedIn || AppSession.isGuest || AppSession.UserId <= 0)
 		{
-			StatusMessage = "You must be logged into a valid account to add an event.";
-			OnPropertyChanged(nameof(StatusMessage));
-			OnPropertyChanged(nameof(HasStatusMessage));
-			return;
+			await DisplayAlert("Access Denied", "You must be logged in to add an event.", "OK");
+            return;
 		}
 
-		//Validate required fields
-		if (string.IsNullOrEmpty(TitleText) ||
-			string.IsNullOrEmpty(DescriptionText) ||
-			string.IsNullOrEmpty(LocationText))
+		var title = TitleText.Text?.Trim();
+		var location = LocationText.Text?.Trim();
+		var description = DescriptionText.Text?.Trim();
+
+		if(string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(location) || string.IsNullOrWhiteSpace(description))
 		{
-			StatusMessage = "Title, Description, and Location are required.";
-			OnPropertyChanged(nameof(StatusMessage));
-			OnPropertyChanged(nameof(HasStatusMessage));
+			await DisplayAlert("Validation Error", "Please fill in all fields.", "OK");
 			return;
-		}
+        }
 
-		//Build DateTimes
-		var startLocal = StartDate.Date + StartTime;
-		var endLocal = EndDate.Date + EndTime;
+		var StartUtc = StartDate.Date.Add(StartTime.Time).ToUniversalTime();
+		var EndUtc = EndDate.Date.Add(EndTime.Time).ToUniversalTime();
 
-		if(endLocal <= startLocal)
+        if (EndUtc <= StartUtc)
 		{
-			StatusMessage = "End date/time must be after Start date/time";
-			OnPropertyChanged(nameof(StatusMessage));
-			OnPropertyChanged(nameof(HasStatusMessage));
+			await DisplayAlert("Validation Error", "End time must be after start time.", "OK");
 			return;
-		}
+        }
 
-		//Convert to UTC ISO strings for storage
-		var startUTC = DateTime.SpecifyKind(startLocal, DateTimeKind.Local).ToUniversalTime();
-		var endUTC = DateTime.SpecifyKind(endLocal, DateTimeKind.Local).ToUniversalTime();
-
-		var ev = new EventItem
+		if(StartUtc < DateTime.UtcNow.AddMinutes(-1))
 		{
+			await DisplayAlert("Validation Error", "Start time cannot be in the past.", "OK");
+			return;
+        }
+
+		var newEvent = new EventItem
+		{
+			HostUserId = AppSession.UserId,
 			HostName = AppSession.Name,
-            Title = TitleText.Trim(),
-			Description = DescriptionText.Trim(),
-			Location = LocationText.Trim(),
-			StartUtc = startUTC.ToString("o"),
-			EndUtc = endUTC.ToString("o"),
-			CreatedUtc = DateTime.UtcNow.ToString("o")
+
+			Title = title,
+			Location = location,
+			Description = description,
+
+			StartUtc = StartUtc,
+
+			EndUtc = EndUtc,
 		};
 
-		try
-		{
-			await App.Db.InitAsync();
-			await App.Db.AddEventAsync(ev);
+		await App.Db.AddEventAsync(newEvent);
 
-			await DisplayAlert("Success", "Event saved.", "Ok");
+		await DisplayAlert("Event Created", "Your event has been created successfully.", "OK");
+		await Shell.Current.GoToAsync("..");
 
-			//return to event list refreshed with new event
-			await Shell.Current.GoToAsync("//events");
-		}
-		catch(Exception ex)
-		{
-			StatusMessage = $"Save failed: {ex:Message}";
-			OnPropertyChanged(nameof(StatusMessage));
-			OnPropertyChanged(nameof(HasStatusMessage));
-		}
-	}
+    }
 }

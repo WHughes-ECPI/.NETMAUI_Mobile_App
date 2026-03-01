@@ -8,13 +8,5 @@ namespace RSVP_App.Services.API;
 
 public static class ApiConfig
 {
-    private const string Port = "54336";
-
-    public static string BaseUrl
-    {
-        get
-        {
-            return $"http://localhost:{Port}/";
-        }
-    }
+    public static string BaseUrl = "http://localhost:54336/";
 }

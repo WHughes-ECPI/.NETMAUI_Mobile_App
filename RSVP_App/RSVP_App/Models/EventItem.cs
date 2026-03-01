@@ -7,27 +7,19 @@ public class EventItem
     [PrimaryKey, AutoIncrement]
     public int EventId { get; set; }
 
-    [NotNull]
-    public int HostUserId { get; set; }
+    public int HostUserId { get; set; } //AuthAPI userId
 
-    [NotNull]
-    public string HostName { get; set; } = string.Empty;
+    public string HostName { get; set; } = string.Empty; // from AppSession.Name at time of event creation, stored for display purposes even if user later changes their name
 
-    [NotNull]
     public string Title { get; set; } = string.Empty;
 
-    [NotNull]
     public string Description { get; set; } = string.Empty;
 
-    [NotNull]
     public string Location { get; set; } = string.Empty;
 
-    [NotNull]
-    public string StartUtc { get; set; } = "";
+    public DateTime StartUtc { get; set; }
 
-    [NotNull]
-    public string EndUtc { get; set; } = "";
+    public DateTime EndUtc { get; set; }
 
-    [NotNull]
     public string CreatedUtc { get; set; } = DateTime.UtcNow.ToString("o");
 }

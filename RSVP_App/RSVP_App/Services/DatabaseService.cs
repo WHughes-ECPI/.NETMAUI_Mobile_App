@@ -7,19 +7,20 @@ namespace RSVP_App.Services;
 public partial class DatabaseService
 {
     private SQLiteAsyncConnection? _db;
-
     public async Task InitAsync()
     {
-        if (_db != null)
-            return;
-        var databasePath = Path.Combine(FileSystem.AppDataDirectory, "rsvp_app.db3");
+       var databasePath = Path.Combine(FileSystem.AppDataDirectory, "rsvp.db3");
         _db = new SQLiteAsyncConnection(databasePath);
 
         await _db.CreateTableAsync<EventItem>();
         await _db.CreateTableAsync<RsvpItem>();
-
     }
 
+    public async Task<int> AddEventAsync(EventItem ev)
+    {
+        await InitAsync();
+        return await _db!.InsertAsync(ev);
+    }
 
     public async Task<List<EventItem>> GetAllEventsAsync()
     {
@@ -74,28 +75,10 @@ public partial class DatabaseService
              .ToListAsync();
     }
 
-    public async Task<UserAccount?> GetUserByEmailAsync(string email)
-    {
-        await InitAsync();
-        return await _db!.Table<UserAccount>().Where(u => u.Email == email).FirstOrDefaultAsync();
-    }
-
     public async Task<EventItem?> GetEventByIdAsync(int eventId)
     {
         await InitAsync();
         return await _db!.Table<EventItem>().Where(e => e.EventId == eventId).FirstOrDefaultAsync();
-    }
-
-    public async Task<UserAccount?> GetUserByIdAsync(int userId)
-    {
-        await InitAsync();
-        return await _db!.Table<UserAccount>().Where(u => u.UserId == userId).FirstOrDefaultAsync();
-    }
-
-    public async Task<int> AddEventAsync(EventItem ev)
-    {
-        await InitAsync();
-        return await _db!.InsertAsync(ev);
     }
 
     public async Task UpdateRsvpAsync(RsvpItem rsvp)
@@ -126,11 +109,6 @@ public partial class DatabaseService
         await _db!.InsertAsync(rsvp);
     }
 
-    public async Task<int> AddUserAsync(UserAccount user)
-    {
-        await InitAsync();
-        return await _db!.InsertAsync(user);
-    }
 
     public async Task<List<EventItem>> GetEventHostedByUserAsync(int userId)
     {

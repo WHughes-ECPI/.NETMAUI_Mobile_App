@@ -89,8 +89,8 @@ public partial class RSVP : ContentPage
         Description = ev.Description ?? "";
         Location = ev.Location ?? "";
 
-        DateTime? start = DateTime.TryParse(ev.StartUtc, out var s) ? s.ToLocalTime() : (DateTime?)null;
-        DateTime? end = DateTime.TryParse(ev.EndUtc, out var e) ? e.ToLocalTime() : (DateTime?)null;
+        DateTime? start = ev.StartUtc.ToLocalTime();
+        DateTime? end = ev.EndUtc.ToLocalTime();
 
         WhenText = start.HasValue
             ? (end.HasValue ? $"{start.Value:ddd, MMM d * h:mm tt} - {end.Value:h:mm tt}" : $"{start.Value:ddd, MMM d * h:mm tt}")

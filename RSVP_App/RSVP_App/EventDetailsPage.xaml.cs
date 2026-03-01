@@ -63,16 +63,13 @@ public partial class EventDetailsPage : ContentPage
 			Description = ev.Description;
 
 			//Formatting Time
-			DateTime? start = DateTime.TryParse(ev.StartUtc, out var startDt) ? startDt.ToLocalTime() : null;
-			DateTime? end = DateTime.TryParse(ev.EndUtc, out var endDt) ? endDt.ToLocalTime() : null;
+			DateTime? start = ev.StartUtc.ToLocalTime();
+			DateTime? end = ev.EndUtc.ToLocalTime();
 			WhenText = (start.HasValue && end.HasValue) ? $"When: {start.Value:ddd, MMM d yyyy h:mm tt} - {end.Value:h:mm tt}" : "When: Time Unavailable";
 
 			OnPropertyChanged(nameof(WhenText));
-
-            //HostName is not currently used in the UI, here if I want to add it later.
-            var host = await App.Db.GetUserByIdAsync(ev.HostUserId);
-			HostName = host != null ? $"Hosted by: {host.Name}" : $"Host UserId: {ev.HostUserId}";
-			RefreshAll();
+			HostName = $"Hosted by: {ev.HostName}";
+            RefreshAll();
         }
 		catch (Exception ex)
 		{

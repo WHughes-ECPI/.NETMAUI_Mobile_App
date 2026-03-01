@@ -18,7 +18,6 @@ public partial class CreateAccountPage : ContentPage
 		string password = passwordEntry.Text;
 		string email = emailEntry.Text;
 		string phone = phoneEntry.Text;
-		string phoneNumber = phoneEntry.Text;
 		string confirmPassword = confirmEntry.Text;
 
 		if (string.IsNullOrWhiteSpace(name) ||
@@ -30,7 +29,7 @@ public partial class CreateAccountPage : ContentPage
 			return;
 		}
 
-		var result = await _authApi.RegisterAsync(name, email, phoneNumber, password);
+		var result = await _authApi.RegisterAsync(name, email, phone, password);
 
 		if(!result.ok)
 		{
