@@ -30,23 +30,42 @@
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{Binding TitleText}" FontSize="20" FontAttributes="Bold" />
 
-                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-                            <Label Text="When:" FontSize="16" TextColor="Gray" />
-                            <Label Grid.Column="1" Text="{Binding WhenText}" />
-                            
-                            <Label Grid.Row="1" Text="Where:" TextColor="Gray" />
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+                            <Label Grid.Row="0" Grid.Column="0" Text="When:" FontSize="16" TextColor="Gray" />
+                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding WhenText}" />
+
+                            <Label Grid.Row="1" Grid.Column="0" Text="Where:" TextColor="Gray" />
                             <Label Grid.Row="1" Grid.Column="1" Text="{Binding Location}"  />
 
-                            <Label Grid.Row="2" Text="Host:" TextColor="Gray" />
+                            <Label Grid.Row="2" Grid.Column="0" Text="Host:" TextColor="Gray" />
                             <Label Grid.Row="2" Grid.Column="1" Text="{Binding HostName}"  />
-                        </Grid>
-                    </VerticalStackLayout>
-                </Frame>
 
-                <Frame Padding="14" CornerRadius="14" HasShadow="True">
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Description" FontSize="18" FontAttributes="Bold" />
-                        <Label Text="{Binding Description}" />
+                            <Label Grid.Row="3" Grid.Column="0"  Text="Guest Limit:" TextColor="Gray" />
+                            <Label Grid.Row="3" Grid.Column="1" Text="{Binding MaxGuestsDisplay}" />
+
+                            <Label Grid.Row="4" Grid.Column="0" Text="Attending:" TextColor="Gray" />
+                            <Label Grid.Row="4" Grid.Column="1" Text="{Binding GuestCountDisplay}" />
+
+                            <Label Grid.Row="5" Grid.Column="0"  Text="Description" TextColor="Gray" />
+                            <Label Grid.Row="5" Grid.Column="1" Text="{Binding Description}" />
+                        </Grid>
+
+                        <Label Text="Attendees"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               Margin="20, 10, 20, 0" />
+
+                        <CollectionView ItemsSource="{Binding Attendees}" Margin="20,5,20,20">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <HorizontalStackLayout Padding="10" Spacing="10">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                        <Label Text="{Binding PartySize, StringFormat='(Party: {0})'}"
+                                               TextColor="Gray" />
+                                    </HorizontalStackLayout>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
                     </VerticalStackLayout>
                 </Frame>
             </VerticalStackLayout>
@@ -56,6 +75,7 @@
 
             <Button 
             Text="RSVP"
+            IsEnabled="{Binding canRSVP}"
             Padding="14,8"
             CornerRadius="10"
             Clicked="OnRsvpClicked" />

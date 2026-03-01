@@ -1,5 +1,6 @@
 using RSVP_App.Models;
 using RSVP_App.Services;
+using RSVP_App.Data;
 using System.Threading.Tasks;
 
 namespace RSVP_App;
@@ -7,6 +8,7 @@ namespace RSVP_App;
 [QueryProperty(nameof(EventId), "EventId")]
 public partial class RSVP : ContentPage
 {
+    private readonly EventData _eventData;
     private int _eventId;
     public bool IsLoggedInUser => AppSession.isLoggedIn && !AppSession.isGuest;
     public bool IsGuestUser => !IsLoggedInUser;
@@ -56,6 +58,7 @@ public partial class RSVP : ContentPage
     public RSVP()
     {
         InitializeComponent();
+        _eventData = new EventData(App.Db.Db);
         BindingContext = this;
     }
 
@@ -88,6 +91,7 @@ public partial class RSVP : ContentPage
         TitleText = ev.Title ?? "";
         Description = ev.Description ?? "";
         Location = ev.Location ?? "";
+        HostName = ev.HostName ?? "";
 
         DateTime? start = ev.StartUtc.ToLocalTime();
         DateTime? end = ev.EndUtc.ToLocalTime();
@@ -154,10 +158,12 @@ public partial class RSVP : ContentPage
                 Status = status,
                 PartySize = partySize,
                 Notes = NotesText,
+                AttendeeName = AppSession.Name,
                 CreatedUtc = DateTime.UtcNow.ToString("o")
             };
 
             await App.Db.UpdateRsvpAsync(rsvp);
+            await _eventData.IncrementAcceptCountAsync(_eventId, status, partySize); // Update guest count if needed
             await DisplayAlert("Success", "Your RSVP has been saved!", "OK");
             await Shell.Current.GoToAsync("//events");
             return;
@@ -181,6 +187,7 @@ public partial class RSVP : ContentPage
             GuestPhone = GuestPhone.Trim(),
             Status = status,
             PartySize = partySize,
+            AttendeeName = GuestName.Trim(), // Use guest name for attendee display
             Notes = string.IsNullOrWhiteSpace(NotesText) ? null : NotesText.Trim(),
             CreatedUtc = DateTime.UtcNow.ToString("o")
         };

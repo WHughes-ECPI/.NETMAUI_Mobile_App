@@ -3,6 +3,7 @@ using RSVP_App.Models;
 using RSVP_App.Services;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
@@ -22,8 +23,13 @@ public partial class EventDetailsPage : ContentPage
 	public string Location { get; set; } = "";
 	public string HostName { get; set; } = "";
     public string Description { get; set; } = "";
+	public string MaxGuestsDisplay { get; set; } = "";
+	public string GuestCountDisplay { get; set; } = "";
+	public bool CanRsvp { get; set; } = false;
 
-	public string EventId
+	public ObservableCollection<RsvpItem> Attendees { get; set; } = new();
+
+    public string EventId
 	{
 		set
 		{
@@ -42,8 +48,7 @@ public partial class EventDetailsPage : ContentPage
 	}
 
 	private async Task LoadFromDbAsync(int eventId)
-	{
-		
+	{	
         try
 		{
 			await App.Db.InitAsync();
@@ -62,12 +67,27 @@ public partial class EventDetailsPage : ContentPage
 			Location = $"Location: {ev.Location}";
 			Description = ev.Description;
 
-			//Formatting Time
-			DateTime? start = ev.StartUtc.ToLocalTime();
+            //Guest Limit Display Logic: Show "Max Guests: 20" if MaxGuests is 0 or negative, otherwise show the actual MaxGuests value
+            MaxGuestsDisplay = $"Max Guests: {(ev.MaxGuests > 0 ? ev.MaxGuests.ToString() : "20")}";
+
+			//Guests Accepted
+			GuestCountDisplay = ev.MaxGuests > 0 ? $"{ev.AcceptCount} / {ev.MaxGuests}" : ev.AcceptCount.ToString();
+
+            //Formatting Time
+            DateTime? start = ev.StartUtc.ToLocalTime();
 			DateTime? end = ev.EndUtc.ToLocalTime();
 			WhenText = (start.HasValue && end.HasValue) ? $"When: {start.Value:ddd, MMM d yyyy h:mm tt} - {end.Value:h:mm tt}" : "When: Time Unavailable";
 
-			OnPropertyChanged(nameof(WhenText));
+			//Disable RSVP button if Max Guest limit is reached
+			CanRsvp = ev.MaxGuests == 0 || ev.AcceptCount < ev.MaxGuests;
+
+			var accepted = await App.Db.GetRsvpsForEventAsync(ev.EventId);
+
+			Attendees.Clear();
+			foreach (var r in accepted)
+				Attendees.Add(r);
+
+            OnPropertyChanged(nameof(WhenText));
 			HostName = $"Hosted by: {ev.HostName}";
             RefreshAll();
         }
@@ -87,7 +107,11 @@ public partial class EventDetailsPage : ContentPage
 		OnPropertyChanged(nameof(Location));
 		OnPropertyChanged(nameof(HostName));
 		OnPropertyChanged(nameof(Description));
-		OnPropertyChanged(nameof(CanDeleteEvent));
+		OnPropertyChanged(nameof(MaxGuestsDisplay));
+		OnPropertyChanged(nameof(GuestCountDisplay));
+		OnPropertyChanged(nameof(Attendees));
+        OnPropertyChanged(nameof(CanRsvp));
+        OnPropertyChanged(nameof(CanDeleteEvent));
     }
 	private async void OnBackClicked(object sender, EventArgs e)
 	{

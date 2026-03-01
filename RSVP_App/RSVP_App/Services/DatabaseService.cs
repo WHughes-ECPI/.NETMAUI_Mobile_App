@@ -7,6 +7,17 @@ namespace RSVP_App.Services;
 public partial class DatabaseService
 {
     private SQLiteAsyncConnection? _db;
+    public SQLiteAsyncConnection Db
+    {
+        get
+        {
+            if (_db == null)
+            {
+                throw new InvalidOperationException("Database connection has not been initialized. Call InitAsync() first.");
+            }
+            return _db;
+        }
+    }
     public async Task InitAsync()
     {
        var databasePath = Path.Combine(FileSystem.AppDataDirectory, "rsvp.db3");
@@ -27,6 +38,15 @@ public partial class DatabaseService
         await InitAsync();
         return await _db.Table<EventItem>().OrderBy(e => e.StartUtc).ToListAsync();
     }   
+
+    public async Task<List<RsvpItem>> GetRsvpsForEventAsync(int eventId)
+    {
+        await InitAsync();
+        return await _db!.Table<RsvpItem>()
+            .Where(r => r.EventId == eventId && r.Status == 0)
+            .OrderBy(r => r.AttendeeName)
+            .ToListAsync();
+    }
 
     public async Task<List<EventItem>> GetAttendingEventByUserAsync(int userId)
     {
